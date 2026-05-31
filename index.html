@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FREE — quit smoking</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f0f; color: #e0e0e0; line-height: 1.7; }
+
+  .nav { position: fixed; top: 0; left: 0; right: 0; background: #0f0f0f; border-bottom: 1px solid #222; padding: 12px 20px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 100; }
+  .nav button { background: transparent; border: 1px solid #333; color: #888; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: all 0.15s; }
+  .nav button:hover, .nav button.active { background: #1a1a1a; color: #e0e0e0; border-color: #555; }
+
+  .page { display: none; padding: 80px 20px 60px; max-width: 720px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  h1 { font-size: 28px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+  h2 { font-size: 20px; font-weight: 600; color: #ccc; margin: 32px 0 10px; }
+  h3 { font-size: 16px; font-weight: 600; color: #bbb; margin: 20px 0 8px; }
+  p { margin-bottom: 14px; color: #bbb; font-size: 15px; }
+  .src { font-size: 12px; color: #555; margin-bottom: 20px; }
+
+  blockquote { border-left: 3px solid #333; padding: 10px 16px; margin: 16px 0; color: #999; font-style: italic; font-size: 15px; }
+
+  .lie { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; }
+  .lie-header { display: flex; justify-content: space-between; align-items: center; }
+  .lie-title { font-size: 15px; color: #e0e0e0; font-weight: 500; }
+  .lie-arrow { color: #555; font-size: 13px; transition: transform 0.2s; }
+  .lie-body { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid #2a2a2a; color: #999; font-size: 14px; line-height: 1.6; }
+  .lie-body .src { margin-top: 8px; }
+  .lie.open .lie-arrow { transform: rotate(90deg); }
+  .lie.open .lie-body { display: block; }
+
+  .step-box { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 8px; padding: 14px 16px; margin-bottom: 8px; display: flex; gap: 12px; }
+  .step-num { width: 26px; height: 26px; border-radius: 50%; background: #222; border: 1px solid #333; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #777; flex-shrink: 0; margin-top: 1px; }
+  .step-text { font-size: 15px; color: #bbb; line-height: 1.5; }
+  .step-sub { font-size: 13px; color: #666; margin-top: 6px; line-height: 1.5; }
+
+  /* breathe */
+  .breathe-wrap { text-align: center; padding: 20px 0; }
+  #b-ring { width: 120px; height: 120px; border-radius: 50%; border: 2px solid #333; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; transition: all 1s ease; }
+  #b-label { font-size: 14px; color: #888; text-align: center; line-height: 1.4; }
+  #b-count { font-size: 13px; color: #555; margin-bottom: 14px; }
+  .pbar { background: #1a1a1a; border-radius: 99px; height: 4px; width: 200px; margin: 0 auto 16px; }
+  .pfill { height: 4px; border-radius: 99px; background: #2a7a4f; transition: width 0.3s; width: 0%; }
+  .btn { background: #1a1a1a; border: 1px solid #333; color: #ccc; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .btn:hover { background: #222; }
+  .btn-green { border-color: #2a7a4f; color: #4caf7d; }
+
+  /* craving log */
+  .craving-btns { display: flex; gap: 10px; margin-bottom: 16px; }
+  #log-list { font-size: 13px; color: #666; }
+  .log-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #1a1a1a; }
+  .win { color: #4caf7d; }
+  .slip { color: #cf6679; }
+
+  .cover-big { font-size: 64px; font-weight: 700; color: #fff; letter-spacing: -2px; margin-bottom: 4px; }
+  .cover-sub { font-size: 16px; color: #555; margin-bottom: 32px; }
+  .cover-books { font-size: 13px; color: #444; line-height: 2; }
+
+  .tag { font-size: 11px; background: #1a1a1a; border: 1px solid #2a2a2a; color: #666; padding: 2px 8px; border-radius: 4px; display: inline-block; margin-bottom: 16px; }
+  ul { padding-left: 20px; margin-bottom: 14px; }
+  ul li { color: #bbb; font-size: 15px; margin-bottom: 6px; }
+
+  .highlight { background: #1a2a1a; border: 1px solid #2a3a2a; border-radius: 8px; padding: 16px; margin: 16px 0; }
+  .highlight p { color: #9abfa0; margin-bottom: 0; }
+
+  .warning { background: #2a1a1a; border: 1px solid #3a2a2a; border-radius: 8px; padding: 16px; margin: 16px 0; }
+  .warning p { color: #bf9a9a; margin-bottom: 0; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <button class="active" onclick="show('cover')">start</button>
+  <button onclick="show('trap')">the trap</button>
+  <button onclick="show('lies')">the lies</button>
+  <button onclick="show('quit')">how to quit</button>
+  <button onclick="show('breathe')">breathe</button>
+  <button onclick="show('steps')">12 steps</button>
+  <button onclick="show('today')">just for today</button>
+  <button onclick="show('craving')">craving now?</button>
+</nav>
+
+<!-- COVER -->
+<div class="page active" id="page-cover">
+  <div class="cover-big">FREE</div>
+  <div class="cover-sub">a personal guide to quitting smoking</div>
+  <div class="cover-books">
+    The Nicotine Trap — Russell Board<br>
+    Easy Way to Stop Smoking — Allen Carr<br>
+    Narcotics Anonymous — White Booklet
+  </div>
+  <br>
+  <p style="color:#555; font-size:14px;">Three books, one purpose. The Nicotine Trap gets you off physically. Allen Carr kills the brainwashing. NA keeps you free.</p>
+  <p style="color:#555; font-size:14px;">Read in order the first time. After that, use the tabs above when you need them.</p>
+</div>
+
+<!-- THE TRAP -->
+<div class="page" id="page-trap">
+  <h1>How you got trapped</h1>
+  <div class="src">The Nicotine Trap — Ch. 3 &amp; 4 · Allen Carr — Ch. 4 &amp; 6</div>
+
+  <h2>Your first cigarette was the last time it was honest</h2>
+  <p>Your first cigarette tasted horrible. That was your body's correct reaction. Nicotine is a poison. The body rejected it.</p>
+  <p>But with repeated use, something happened physiologically:</p>
+  <ul>
+    <li>Every muscle in your body has nicotinic receptors.</li>
+    <li>Nicotine binds to these receptors and mimics the body's own chemicals that keep muscles relaxed.</li>
+    <li>The body notices it doesn't need to produce those chemicals anymore — nicotine is doing the job.</li>
+    <li>So it gradually shuts down its own natural relaxation mechanism.</li>
+    <li>Now nicotine is the only thing keeping your muscles relaxed.</li>
+  </ul>
+  <p>When nicotine wears off, every muscle begins to tense. Subtly at first. A tightness in the chest. Restlessness. Discomfort.</p>
+  <p>You smoke. Muscles relax. You call this pleasure. It isn't. It's relief from a tension nicotine created.</p>
+  <div class="src">— NicTrap, Ch. 3</div>
+
+  <h2>The bladder analogy</h2>
+  <blockquote>It's like relieving your bladder when you haven't been able to go for a while, like on a long car journey. When you finally relieve yourself, the pleasure can be quite intense. Well, that's a bit like nicotine addiction.</blockquote>
+  <div class="src">— NicTrap, Ch. 3</div>
+  <p>The longer you go between cigarettes, the more intense the relief when you smoke. This makes you believe nicotine is pleasurable. It isn't. You're just making yourself more uncomfortable between doses.</p>
+  <p>Non-smokers never feel that tension at all.</p>
+
+  <h2>The conditioned response (CNR)</h2>
+  <p>Over thousands of cigarettes, your brain learned one thing: when muscles tense, get nicotine. This is classical conditioning — exactly like Pavlov's dogs. The tensing muscles became the trigger. The craving is your brain pulling you toward a cigarette.</p>
+  <p>This is why you reach for one after meals, during stress, when bored. The cue fires the conditioned response. You're not choosing to smoke in that moment — the conditioning is choosing for you.</p>
+  <div class="src">— NicTrap, Ch. 4</div>
+
+  <h2>The sinister trap</h2>
+  <p>Cigarettes taste terrible at first — so you couldn't imagine getting addicted. Meanwhile decades of films and media trained you to believe smoking relieves stress.</p>
+  <p>So when you got stressed, you smoked. It appeared to relieve the stress — because it relieved the nicotine withdrawal that was making you tense. The stress and the withdrawal felt identical. The cigarette got credit for fixing both.</p>
+  <p>The perfect stress-free time to quit never arrives, because smoking is creating the stress.</p>
+  <div class="src">— Allen Carr, Ch. 4 &amp; Ch. 9</div>
+
+  <h2>The little monster</h2>
+  <blockquote>Nicotine withdrawal pangs are so mild that most smokers are completely unaware they even exist. The physical sensation is just a slight empty feeling — similar to hunger.</blockquote>
+  <p>What makes it feel unbearable is the brainwashing on top: the belief that you are being deprived of something precious.</p>
+  <div class="src">— Allen Carr, Ch. 6</div>
+</div>
+
+<!-- THE LIES -->
+<div class="page" id="page-lies">
+  <h1>The lies</h1>
+  <div class="src">Allen Carr — throughout · tap each one to see the truth</div>
+  <p style="font-size:14px; color:#555; margin-bottom:20px;">These are the thoughts your brain will fire at you. Every single one is a lie manufactured by the addiction. Tap each to read the counter.</p>
+
+  <div class="lie" onclick="toggleLie(this)">
+    <div class="lie-header"><span class="lie-title">❌ &nbsp;"It relaxes me"</span><span class="lie-arrow">▶</span></div>
+    <div class="lie-body">
+      <p>Nicotine is a stimulant poison. It cannot relax you. What you feel as 'relaxation' after a cigarette is the removal of tension nicotine caused when it wore off. A non-smoker is already in that relaxed state all day long, without doing anything.</p>
+      <div class="src">— Allen Carr, Ch. 12 &amp; Ch. 19</div>
+    </div>
+  </div>
+
+  <div class="lie" onclick="toggleLie(this)">
+    <div class="lie-header"><span class="lie-title">❌ &nbsp;"It helps me concentrate"</span><span class="lie-arrow">▶</span></div>
+    <div class="lie-body">
+      <p>Nicotine withdrawal between cigarettes impairs concentration. The cigarette gets credit for removing an impairment it created. Smoking also robs the brain of oxygen. The cigarette is a distraction from what you're concentrating on — not an aid.</p>
+      <div class="src">— Allen Carr, Ch. 11</div>
+    </div>
+  </div>
+
+  <div class="lie" onclick="toggleLie(this)">
+    <div class="lie-header"><span class="lie-title">❌ &nbsp;"It relieves boredom"</span><span class="lie-arrow">▶</span></div>
+    <div class="lie-body">
+      <p>Smokers experience more boredom than non-smokers. Nicotine makes you lethargic — so instead of getting up and doing something, you sit and get bored. If smoking cured boredom, smokers would never be bored. Smoking causes boredom. It does not relieve it.</p>
+      <div class="src">— Allen Carr, Ch. 10</div>
+    </div>
+  </div>
+
+  <div class="lie" onclick="toggleLie(this)">
+    <div class="lie-header"><span class="lie-title">❌ &nbsp;"I'll miss it at parties / special occasions"</span><span class="lie-arrow">▶</span></div>
+    <div class="lie-body">
+      <p>The occasion is already special. The wedding, the sunset, the coffee, the night out — these are special without the cigarette. You've been giving the cigarette credit for the occasion. Remove it, and the occasion is still fully there.</p>
+      <div class="src">— Allen Carr, Ch. 13</div>
+    </div>
+  </div>
+
+  <div class="lie" onclick="toggleLie(this)">
+    <div class="lie-header"><span class="lie-title">❌ &nbsp;"Quitting means giving something up"</span><span class="lie-arrow">▶</span></div>
+    <div class="lie-body">
+      <p>The cigarette created the void. It is not filling it. Every so-called benefit — relaxation, confidence, pleasure — is an illusion the addiction manufactured. You are not giving up a pleasure. You are removing a con.</p>
+      <blockquote>There is nothing to give up. There are only things to gain — return of your self-confidence, freedom from the slavery of drug addiction.</blockquote>
+      <div class="src">— Allen Carr, Ch. 14</div>
+    </div>
+  </div>
+
+  <div class="lie" onclick="toggleLie(this)">
+    <div class="lie-header"><span class="lie-title">❌ &nbsp;"Just one won't hurt"</span><span class="lie-arrow">▶</span></div>
+    <div class="lie-body">
+      <p>There is no such thing as just one. "Just one" is what started the addiction in the first place. It is how every ex-smoker on earth has ever relapsed. One cigarette does not test whether you're still addicted — it re-activates the addiction. Immediately.</p>
+      <div class="src">— Allen Carr, Ch. 24 &amp; Ch. 34</div>
+    </div>
+  </div>
+
+  <div class="lie" onclick="toggleLie(this)">
+    <div class="lie-header"><span class="lie-title">❌ &nbsp;"Cutting down is a step in the right direction"</span><span class="lie-arrow">▶</span></div>
+    <div class="lie-body">
+      <p>Cutting down keeps the little monster alive but periodically starved — which increases the intensity of cravings, not reduces them. You spend your life watching the clock for the next one. You still need willpower, you're still a smoker, and cravings hit harder. Worst of all worlds.</p>
+      <div class="src">— Allen Carr, Ch. 23</div>
+    </div>
+  </div>
+
+  <div class="lie" onclick="toggleLie(this)">
+    <div class="lie-header"><span class="lie-title">❌ &nbsp;"I'll quit after this stressful period"</span><span class="lie-arrow">▶</span></div>
+    <div class="lie-body">
+      <p>The perfect stress-free moment never comes — because smoking is creating the stress. Timing is important, Carr says: pick the most difficult time to quit, not the easiest. That way you prove to yourself you can do it even then.</p>
+      <div class="src">— Allen Carr, Ch. 28</div>
+    </div>
+  </div>
+
+  <div class="lie" onclick="toggleLie(this)">
+    <div class="lie-header"><span class="lie-title">❌ &nbsp;"Nicotine patches / gum will help"</span><span class="lie-arrow">▶</span></div>
+    <div class="lie-body">
+      <p>Do not use them. They perpetuate the myth that you have given something up and need to replace it. They keep the little monster alive. Smoking was the hole in your life. Remove the cigarette and you are complete again — nothing needs filling.</p>
+      <div class="src">— Allen Carr, Ch. 37</div>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <p>✓ &nbsp;The physical withdrawal is a slight empty feeling lasting 3 days. That is all it ever was. The rest is brainwashing. And brainwashing can be undone.</p>
+  </div>
+</div>
+
+<!-- HOW TO QUIT -->
+<div class="page" id="page-quit">
+  <h1>How to quit — the 5 days</h1>
+  <div class="src">The Nicotine Trap — Ch. 5, 6, 7 · Allen Carr — Ch. 32</div>
+
+  <p>The physical addiction ends in 3 days. Nicotine takes 72 hours to fully clear from your body. After that, every craving is psychological — a conditioned response firing without fuel. But those first days must be handled deliberately.</p>
+
+  <h2>Why most quits fail</h2>
+  <p>When you stop, nicotine washes off the muscle receptors. Muscles tense up. The conditioned response fires. The brain panics and demands nicotine. The smoker tries to endure this by willpower. The longer they hold out, the worse the panic. Eventually they give in.</p>
+  <p>The mistake is trying to endure the tension. NicTrap's method is different: keep the muscles relaxed and the conditioned response never fires. No panic. No craving.</p>
+  <div class="src">— NicTrap, Ch. 5</div>
+
+  <h2>Before you stop</h2>
+  <ul>
+    <li>Bin every cigarette, lighter, ashtray — home, car, pockets, workplace. No backup pack.</li>
+    <li>Read the Lies tab until the reframes are loaded in your head.</li>
+    <li>Tell someone. Say out loud: "I don't smoke."</li>
+    <li>Have the Breathe tab ready on your phone.</li>
+  </ul>
+
+  <h2>Day 1 — the most intense</h2>
+  <p>Do the breath exercise every 15–30 minutes, especially at times you'd normally smoke. Don't wait for the craving to peak — do it before. If the CNR triggers, it's much harder to bring down.</p>
+  <p>Take the day off if you can. Remove yourself from high-stress situations.</p>
+
+  <h2>Day 2 — muscles fighting hard</h2>
+  <p>You may notice muscles twitching as they try to tense. Counter each twitch by focusing on that muscle group and deliberately relaxing it. The breath exercise is still your main tool.</p>
+
+  <h2>Day 3 — the turn</h2>
+  <p>Most nicotine is out of your body. The physical battle is nearly won. Cravings become less frequent. You'll start feeling clear-headed in ways you'd forgotten were possible.</p>
+
+  <h2>Days 4–5 — don't relax yet</h2>
+  <p>The brain has only just unlearned the CNR. There will be a rebound — a moment where the brain suddenly fires the old response, as if testing whether you really mean it. Keep doing the breath exercise. By end of day 5, the conditioned response is fully unlearned.</p>
+  <div class="src">— NicTrap, Ch. 7</div>
+
+  <h2>Allen Carr's 8 instructions — read these on quit day</h2>
+  <div class="step-box"><div class="step-num">1</div><div class="step-text">Make a decision to not smoke again.</div></div>
+  <div class="step-box"><div class="step-num">2</div><div class="step-text">Don't mope and don't celebrate. Go about your life normally.</div></div>
+  <div class="step-box"><div class="step-num">3</div><div class="step-text">You can do this.</div></div>
+  <div class="step-box"><div class="step-num">4</div><div class="step-text">You are gaining, not losing anything.</div></div>
+  <div class="step-box"><div class="step-num">5</div><div class="step-text">There is no such thing as just one cigarette.</div></div>
+  <div class="step-box"><div class="step-num">6</div><div class="step-text">Smoking is an addiction, not a habit. Habits are easy to break. Addiction is not.</div></div>
+  <div class="step-box"><div class="step-num">7</div><div class="step-text">Separate the physical addiction — a slight empty feeling for 3 days — from the mental game, which is the brainwashing.</div></div>
+  <div class="step-box"><div class="step-num">8</div><div class="step-text">Have the right frame of mind and you will succeed.</div></div>
+  <div class="src">— Allen Carr, Ch. 32</div>
+
+  <h2>The dark truth — why you were never told</h2>
+  <ul>
+    <li>The companies selling nicotine know exactly how it works. They don't consume it themselves.</li>
+    <li>You were never told nicotine takes 3 full days to clear your body after one dose. You were never told about the CNR. Knowing this would cost them money.</li>
+    <li>The first cigarette did nothing for you. You kept trying because you were told there was something there. By the time you felt anything, the conditioning had already begun.</li>
+  </ul>
+  <div class="src">— NicTrap, Ch. 8</div>
+</div>
+
+<!-- BREATHE -->
+<div class="page" id="page-breathe">
+  <h1>The breath exercise</h1>
+  <div class="src">The Nicotine Trap — Ch. 6 · use this every time a craving starts</div>
+
+  <p>When nicotine washes off, the intercostal muscles around your chest tense first. This tension is what triggers the craving signal. If you keep those muscles relaxed, the signal never fires.</p>
+  <p>Do this proactively on days 1–2 every 15–30 minutes. Don't wait for the craving to build.</p>
+
+  <div class="breathe-wrap">
+    <div id="b-ring"><div id="b-label">press start</div></div>
+    <div class="pbar"><div class="pfill" id="b-fill"></div></div>
+    <div id="b-count">breath 0 / 3</div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button class="btn" id="b-start" onclick="startBreathe()">start</button>
+      <button class="btn btn-green" id="b-done" style="display:none" onclick="resetBreathe()">done</button>
+    </div>
+  </div>
+
+  <h2>What to do after the breaths</h2>
+  <p>Sit back. Close your eyes. Scan your body for tension. Usually it lives in: chest, shoulders, jaw, hands.</p>
+  <p>Deliberately let each one go. Let your arms hang limp. Drop your shoulders. Unclench your jaw. Breathe normally.</p>
+  <blockquote>When your muscles are relaxed, your brain receives the signal that nicotine has arrived. The CNR switch turns off. The craving stops.</blockquote>
+  <div class="src">— NicTrap, Ch. 6</div>
+
+  <p>If you still feel tightness in the chest after — like something constricting your lungs — your muscles are still tense. Do the exercise again. Wait a few minutes between rounds so you don't hyperventilate.</p>
+
+  <h2>Craving log</h2>
+  <p style="font-size:13px;color:#555;margin-bottom:12px;">Log every craving you survive. By day 3 you'll have the data that proves every craving passes.</p>
+  <div class="craving-btns">
+    <button class="btn btn-green" onclick="logCraving(true)">survived it</button>
+    <button class="btn" style="border-color:#7a2a2a;color:#cf6679;" onclick="logCraving(false)">had a slip</button>
+  </div>
+  <div id="log-list"><span style="color:#444;font-size:13px;">nothing logged yet</span></div>
+</div>
+
+<!-- 12 STEPS -->
+<div class="page" id="page-steps">
+  <h1>The 12 steps</h1>
+  <div class="src">Narcotics Anonymous — White Booklet · for the long game</div>
+
+  <p>Getting through 5 days is one battle. Staying free is another. NA handles what the other two books don't — the resentments, the emotional patterns, the spiritual emptiness that made substances attractive in the first place.</p>
+
+  <blockquote>Very simply, an addict is a man or woman whose life is controlled by drugs. We are people in the grip of a continuing and progressive illness whose ends are always the same: jails, institutions, and death.</blockquote>
+  <div class="src">— NA White Booklet</div>
+
+  <p>NA makes no distinction between substances. The mechanism is the same: obsession and compulsion. A fixed idea that takes you back again and again. The inability to stop once you start, through your own will. This is not a character flaw. It is a disease. And it can be arrested.</p>
+
+  <h2>The steps — applied to nicotine</h2>
+
+  <div class="step-box">
+    <div class="step-num">1</div>
+    <div class="step-text">We admitted we were powerless over our addiction — that our lives had become unmanageable.
+      <div class="step-sub">Stop pretending you can smoke casually, or just on weekends, or just one. You cannot. That is the honest starting point.</div>
+    </div>
+  </div>
+  <div class="step-box">
+    <div class="step-num">2</div>
+    <div class="step-text">We came to believe that a Power greater than ourselves could restore us to sanity.
+      <div class="step-sub">No religious requirement. Just acknowledging that your own thinking, on its own, hasn't been enough.</div>
+    </div>
+  </div>
+  <div class="step-box">
+    <div class="step-num">3</div>
+    <div class="step-text">We made a decision to turn our will and our lives over to the care of God as we understood Him.
+      <div class="step-sub">A decision to stop fighting alone. To ask for help and trust the process even when uncomfortable.</div>
+    </div>
+  </div>
+  <div class="step-box">
+    <div class="step-num">4</div>
+    <div class="step-text">We made a searching and fearless moral inventory of ourselves.
+      <div class="step-sub">Look honestly at the role smoking played in your emotional life. What were you avoiding? What feelings were you suppressing?</div>
+    </div>
+  </div>
+  <div class="step-box">
+    <div class="step-num">5</div>
+    <div class="step-text">We admitted to God, to ourselves, and to another human being the exact nature of our wrongs.
+      <div class="step-sub">Say it out loud to someone. The addiction, the self-deception, the harm. Saying it breaks the secrecy addiction feeds on.</div>
+    </div>
+  </div>
+  <div class="step-box">
+    <div class="step-num">6</div>
+    <div class="step-text">We were entirely ready to have God remove all these defects of character.
+      <div class="step-sub">Willingness to change. Not just quitting the substance — but addressing what made it attractive.</div>
+    </div>
+  </div>
+  <div class="step-box">
+    <div class="step-num">7</div>
+    <div class="step-text">We humbly asked Him to remove our shortcomings.
+      <div class="step-sub">Humility — the opposite of the addicted ego that insists it can manage everything alone.</div>
+    </div>
+  </div>
+  <div class="step-box">
+    <div class="step-num">8</div>
+    <div class="step-text">We made a list of all persons we had harmed, and became willing to make amends.
+      <div class="step-sub">The money, the health costs others bear, the secondhand smoke, the years of being unavailable. Acknowledge it.</div>
+    </div>
+  </div>
+  <div class="step-box">
+    <div class="step-num">9</div>
+    <div class="step-text">We made direct amends to such people wherever possible.
+      <div class="step-sub">Not just words. Changed behaviour.</div>
+    </div>
+  </div>
+  <div class="step-box">
+    <div class="step-num">10</div>
+    <div class="step-text">We continued to take personal inventory and when we were wrong promptly admitted it.
+      <div class="step-sub">When you feel the urge to use, ask why. What just happened? What are you avoiding feeling?</div>
+    </div>
+  </div>
+  <div class="step-box">
+    <div class="step-num">11</div>
+    <div class="step-text">We sought through prayer and meditation to improve our conscious contact with God as we understood Him.
+      <div class="step-sub">A daily practice of stillness. This is what replaces the ritual of smoking — the pause, the breath, the moment outside. Build something real in that space.</div>
+    </div>
+  </div>
+  <div class="step-box">
+    <div class="step-num">12</div>
+    <div class="step-text">Having had a spiritual awakening, we tried to carry this message to addicts, and to practice these principles in all our affairs.
+      <div class="step-sub">Freedom becomes most solid when you help someone else find it.</div>
+    </div>
+  </div>
+  <div class="src" style="margin-top:12px;">— NA White Booklet</div>
+
+  <h2>On relapse</h2>
+  <blockquote>After a member has had some involvement in our fellowship, a relapse may be the jarring experience that brings about a more rigorous application of the program.</blockquote>
+  <div class="src">— NA White Booklet</div>
+  <p>If you slip, you don't start from zero as a person. You re-examine what happened. What cue triggered it? What belief did you forget? What emotion were you avoiding? Then apply the program more rigorously — not more harshly.</p>
+</div>
+
+<!-- JUST FOR TODAY -->
+<div class="page" id="page-today">
+  <h1>Just for today</h1>
+  <div class="src">Narcotics Anonymous — White Booklet</div>
+
+  <p>You don't have to commit to never smoking again for the rest of your life right now. That's too large a thought. You only have to not smoke today.</p>
+
+  <blockquote>Most of us can do for 8 or 12 hours what seems impossible for a longer period of time. If the obsession or compulsion becomes too great, put yourself on a five-minute basis of not using. Minutes will grow to hours, and hours to days.</blockquote>
+  <div class="src">— NA White Booklet</div>
+
+  <div class="step-box" style="margin-top:20px;"><div class="step-num" style="font-size:11px;">↓</div><div class="step-text">Just for today, my thoughts will be on my recovery, living and enjoying life without smoking.</div></div>
+  <div class="step-box"><div class="step-num" style="font-size:11px;">↓</div><div class="step-text">Just for today, I will have a program. I will try to follow it to the best of my ability.</div></div>
+  <div class="step-box"><div class="step-num" style="font-size:11px;">↓</div><div class="step-text">Just for today, I will be unafraid. My thoughts will be on my new associations — people who are not using and who have found a new way of life. So long as I follow that way, I have nothing to fear.</div></div>
+
+  <h2>One thing more than anything else will defeat you</h2>
+  <blockquote>There is one thing more than anything else that will defeat us in our recovery — an attitude of indifference or intolerance toward the principles. Three things are indispensable: honesty, open-mindedness, and willingness. With these we are well on our way.</blockquote>
+  <div class="src">— NA White Booklet</div>
+
+  <div class="highlight" style="margin-top:24px;">
+    <p>Each day you don't smoke is complete in itself. Stack them. One at a time.</p>
+  </div>
+</div>
+
+<!-- CRAVING NOW -->
+<div class="page" id="page-craving">
+  <h1>Craving hitting right now?</h1>
+  <div class="src">Do this. Right now.</div>
+
+  <div class="step-box"><div class="step-num">1</div><div class="step-text">Sit down.</div></div>
+  <div class="step-box"><div class="step-num">2</div><div class="step-text">Go to the Breathe tab. Do 3 breaths right now.</div></div>
+  <div class="step-box"><div class="step-num">3</div><div class="step-text">After the breaths — drop your shoulders, unclench your jaw, let your hands go limp.</div></div>
+  <div class="step-box"><div class="step-num">4</div><div class="step-text">Say this: "This is a craving. It is not me. It will pass. The cigarette would only restart the cycle."</div></div>
+  <div class="step-box"><div class="step-num">5</div><div class="step-text">Wait 5 minutes. It will have passed.</div></div>
+
+  <h2 style="margin-top:28px;">What your brain will say — and what's true</h2>
+
+  <div class="warning" style="margin-bottom:10px;">
+    <p>"Just one won't hurt" — it will. This is how every relapse starts. One puff re-activates the full addiction immediately.</p>
+  </div>
+  <div class="warning" style="margin-bottom:10px;">
+    <p>"I've made it this far, I deserve one" — you deserve to stay free.</p>
+  </div>
+  <div class="warning" style="margin-bottom:10px;">
+    <p>"I can handle it now, I'm not addicted anymore" — one cigarette and the conditioning restarts from scratch.</p>
+  </div>
+
+  <h2>The final warning</h2>
+  <blockquote>No matter how long you have been a non-smoker, or how confident you are that you could never get hooked again — if you have just one, you will instantly become re-addicted. Make it a rule for life. No exceptions. Ever.</blockquote>
+  <div class="src">— Allen Carr, Ch. 41</div>
+
+  <div class="highlight" style="margin-top:24px;">
+    <p>You are not giving anything up. The cigarette was the prison. This is the door opening.</p>
+  </div>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const pages = ['cover','trap','lies','quit','breathe','steps','today','craving'];
+  document.querySelectorAll('.nav button')[pages.indexOf(id)].classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function toggleLie(el) {
+  el.classList.toggle('open');
+}
+
+// breathe
+const phases = [
+  { label: 'breathe in', dur: 4000, size: '150px', color: '#1a3a5c' },
+  { label: 'hold', dur: 2000, size: '150px', color: '#1a3a2a' },
+  { label: 'breathe out', dur: 7000, size: '80px', color: '#2a1a1a' },
+  { label: 'pause', dur: 1500, size: '110px', color: '#222' }
+];
+let bCount = 0, bRunning = false, bTimer = null;
+
+function startBreathe() {
+  if (bRunning) return;
+  bRunning = true; bCount = 0;
+  document.getElementById('b-start').style.display = 'none';
+  runPhase(0);
+}
+
+function runPhase(pi) {
+  if (bCount >= 3) { endBreathe(); return; }
+  const p = phases[pi];
+  const ring = document.getElementById('b-ring');
+  ring.style.width = p.size; ring.style.height = p.size; ring.style.background = p.color;
+  document.getElementById('b-label').textContent = p.label;
+  if (pi === 3) bCount++;
+  document.getElementById('b-count').textContent = 'breath ' + Math.min(bCount, 3) + ' / 3';
+  document.getElementById('b-fill').style.width = Math.round(Math.min(bCount, 3) / 3 * 100) + '%';
+  bTimer = setTimeout(() => runPhase((pi + 1) % 4), p.dur);
+}
+
+function endBreathe() {
+  bRunning = false;
+  const ring = document.getElementById('b-ring');
+  ring.style.width = '120px'; ring.style.height = '120px'; ring.style.background = '#1a2a1a';
+  document.getElementById('b-label').textContent = 'done';
+  document.getElementById('b-fill').style.width = '100%';
+  document.getElementById('b-done').style.display = 'inline-block';
+}
+
+function resetBreathe() {
+  const ring = document.getElementById('b-ring');
+  ring.style.width = '120px'; ring.style.height = '120px'; ring.style.background = 'transparent';
+  document.getElementById('b-label').textContent = 'press start';
+  document.getElementById('b-fill').style.width = '0%';
+  document.getElementById('b-count').textContent = 'breath 0 / 3';
+  document.getElementById('b-start').style.display = 'inline-block';
+  document.getElementById('b-done').style.display = 'none';
+  bRunning = false;
+}
+
+// craving log
+let cravings = [];
+function logCraving(survived) {
+  cravings.push({ time: new Date(), survived });
+  const list = document.getElementById('log-list');
+  list.innerHTML = [...cravings].reverse().map(c => {
+    const t = c.time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return `<div class="log-item"><span>${t}</span><span class="${c.survived ? 'win' : 'slip'}">${c.survived ? 'survived' : 'slip'}</span></div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
